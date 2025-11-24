@@ -37,12 +37,9 @@ const pushBottonAddTask = (): void => {
     const input = document.getElementById("inputText") as HTMLInputElement;
     input.value = "";
     createTaskList(tasks);
+    pushTaskCompleted();
   });
 };
-
-document.addEventListener("DOMContentLoaded", () => {
-  pushBottonAddTask();
-});
 
 const createTaskList = (tasks: Task[]): void => {
   const taskList = document.getElementById("task-list") as HTMLDivElement;
@@ -51,6 +48,7 @@ const createTaskList = (tasks: Task[]): void => {
   tasks.map((task: Task) => {
     const newTaskItem = document.createElement("div");
     newTaskItem.className = "task-item";
+    newTaskItem.id = `task-item`;
 
     const newTaskToDo = document.createElement("div");
     newTaskToDo.className = "task-to-do";
@@ -58,10 +56,13 @@ const createTaskList = (tasks: Task[]): void => {
     const newInputCheckbox = document.createElement("input");
     newInputCheckbox.type = "checkbox";
     newInputCheckbox.name = "todo-tarea";
-    newInputCheckbox.id = "checkbox-tarea";
+    newInputCheckbox.id = `checkbox-tarea`;
+    // newInputCheckbox.id = `checkbox-tarea-${task.id}`;
 
     const newSpanTaskText = document.createElement("span");
     newSpanTaskText.className = "task-text";
+    newSpanTaskText.id = `task-text`;
+    // newSpanTaskText.id = `task-text-${task.id}`;
     newSpanTaskText.textContent = task.name;
 
     const newButtonDeleteTask = document.createElement("button");
@@ -82,13 +83,44 @@ const createTaskList = (tasks: Task[]): void => {
   });
 };
 
-// <div class="task-item">
-//     <div class="task-to-do">
-//       <input type="checkbox" name="todo-tarea" id="checkbox-tarea" />
-//       <span class="task-text">Ejemplo de tarea</span>
-//     </div>
+const pushTaskCompleted = (): void => {
+  const checkboxTask = document.getElementById(
+    "checkbox-tarea"
+  ) as HTMLInputElement;
+  checkboxTask?.addEventListener("click", () => {
+    const taskCompleted = document.getElementById(
+      "task-text"
+    ) as HTMLSpanElement;
+    const itemCompleted = document.getElementById(
+      "task-item"
+    ) as HTMLDivElement;
+    if (checkboxTask.checked) {
+      taskCompleted.classList.add("task-completed");
+      itemCompleted.classList.add("task-item-completed");
+    } else {
+      taskCompleted.classList.remove("task-completed");
+      itemCompleted.classList.remove("task-item-completed");
+    }
+  });
+};
 
-//     <button class="icon-delete-task">
-//       <img src="src/img/trash.svg" alt="icon-eliminar-tarea" />
-//     </button>
-//   </div>
+// const pushBottonAddTask = (): void => {
+//   const buttonAddTask = document.getElementById(
+//     "addTaskButton"
+//   ) as HTMLButtonElement;
+
+//   buttonAddTask?.addEventListener("click", () => {
+//     const newTaskName = getTaskOfInput();
+
+// const changeIsCompletedProperty = (id: number, newTaskList: Task[]): Task[] => {
+//   newTaskList.map((task) => {
+//     if (task.id === id) {
+//       return { ...task, isCompleted: !task.isCompleted };
+//     }
+//     return task;
+//   });
+// };
+
+document.addEventListener("DOMContentLoaded", () => {
+  pushBottonAddTask();
+});
