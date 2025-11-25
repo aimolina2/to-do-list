@@ -37,7 +37,6 @@ const pushBottonAddTask = (): void => {
     const input = document.getElementById("inputText") as HTMLInputElement;
     input.value = "";
     createTaskList(tasks);
-    pushTaskCompleted();
   });
 };
 
@@ -45,7 +44,7 @@ const createTaskList = (tasks: Task[]): void => {
   const taskList = document.getElementById("task-list") as HTMLDivElement;
   taskList.innerHTML = "";
 
-  tasks.map((task: Task) => {
+  tasks.map((task: Task, index: number) => {
     const newTaskItem = document.createElement("div");
     newTaskItem.className = "task-item";
     newTaskItem.id = `task-item`;
@@ -57,16 +56,34 @@ const createTaskList = (tasks: Task[]): void => {
     newInputCheckbox.type = "checkbox";
     newInputCheckbox.name = "todo-tarea";
     newInputCheckbox.id = `checkbox-tarea`;
-    // newInputCheckbox.id = `checkbox-tarea-${task.id}`;
+    newInputCheckbox.checked = task.isCompleted;
+    newInputCheckbox.addEventListener("click", () => {
+      task.isCompleted = !task.isCompleted;
+      if (task.isCompleted) {
+        newSpanTaskText.classList.add("task-completed");
+        newTaskItem.classList.add("task-item-completed");
+      } else {
+        newSpanTaskText.classList.remove("task-completed");
+        newTaskItem.classList.remove("task-item-completed");
+      }
+    });
 
     const newSpanTaskText = document.createElement("span");
     newSpanTaskText.className = "task-text";
     newSpanTaskText.id = `task-text`;
-    // newSpanTaskText.id = `task-text-${task.id}`;
     newSpanTaskText.textContent = task.name;
+
+    if (task.isCompleted) {
+      newSpanTaskText.classList.add("task-completed");
+      newTaskItem.classList.add("task-item-completed");
+    }
 
     const newButtonDeleteTask = document.createElement("button");
     newButtonDeleteTask.className = "icon-delete-task";
+    newButtonDeleteTask.id = `icon-delete-task-${index}`;
+    newButtonDeleteTask.addEventListener("click", () => {
+      deleteTask(task.id);
+    });
 
     const newImgTrash = document.createElement("img");
     newImgTrash.src = "src/img/trash.svg";
@@ -83,25 +100,9 @@ const createTaskList = (tasks: Task[]): void => {
   });
 };
 
-const pushTaskCompleted = (): void => {
-  const checkboxTask = document.getElementById(
-    "checkbox-tarea"
-  ) as HTMLInputElement;
-  checkboxTask?.addEventListener("click", () => {
-    const taskCompleted = document.getElementById(
-      "task-text"
-    ) as HTMLSpanElement;
-    const itemCompleted = document.getElementById(
-      "task-item"
-    ) as HTMLDivElement;
-    if (checkboxTask.checked) {
-      taskCompleted.classList.add("task-completed");
-      itemCompleted.classList.add("task-item-completed");
-    } else {
-      taskCompleted.classList.remove("task-completed");
-      itemCompleted.classList.remove("task-item-completed");
-    }
-  });
+const deleteTask = (id: number): void => {
+  tasks = tasks.filter((t) => t.id !== id);
+  createTaskList(tasks);
 };
 
 // const pushBottonAddTask = (): void => {
